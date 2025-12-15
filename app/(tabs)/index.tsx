@@ -22,49 +22,60 @@ import Avatar from '../../src/ui/Avatar';
 import Input from '../../src/ui/Input';
 import { palette, spacing, radius } from '../../src/ui/theme';
 import { createStatus, getStatuses, Post } from '../../src/api/status';
+import { LinearGradient } from 'expo-linear-gradient';
 
-// ===== กล่องปุ่มสั้น (ชั้นปี / โปรไฟล์) =====
 function ActionTile({
   icon,
   label,
   onPress,
+  color,
 }: {
   icon: keyof typeof Ionicons.glyphMap;
   label: string;
   onPress: () => void;
+  color: string;
 }) {
   return (
     <Pressable
       onPress={onPress}
       style={({ pressed }) => ({
         flex: 1,
-        minHeight: 96,
-        backgroundColor: pressed ? '#0d1b3f' : '#0f1833',
+        minHeight: 120,
+        opacity: pressed ? 0.9 : 1,
         borderRadius: radius.lg,
-        borderWidth: 1,
-        borderColor: palette.border,
-        padding: spacing(1.25),
-        justifyContent: 'space-between',
+        overflow: 'hidden',
       })}
     >
-      <View
+      <LinearGradient
+        colors={[palette.card, palette.card2]} // Subtle gradient for depth
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
         style={{
-          width: 42,
-          height: 42,
-          borderRadius: 12,
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: '#16244d',
+          flex: 1,
+          padding: spacing(2),
+          justifyContent: 'space-between',
         }}
       >
-        <Ionicons name={icon} size={22} color="#93c5fd" />
-      </View>
-      <Text style={{ color: 'white', fontWeight: '700' }}>{label}</Text>
+        <View
+          style={{
+            width: 48,
+            height: 48,
+            borderRadius: 16,
+            backgroundColor: `${color}15`, // More transparent
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderWidth: 1,
+            borderColor: `${color}30`,
+          }}
+        >
+          <Ionicons name={icon} size={24} color={color} />
+        </View>
+        <Text style={{ color: palette.text, fontWeight: '700', fontSize: 16 }}>{label}</Text>
+      </LinearGradient>
     </Pressable>
   );
 }
 
-// ===== Helper: แปลงเวลาโพสต์ =====
 const timeAgo = (iso: string) => {
   const d = new Date(iso);
   const s = Math.floor((Date.now() - d.getTime()) / 1000);
@@ -81,14 +92,12 @@ const timeAgo = (iso: string) => {
 export default function Home() {
   const { user, signOut } = useAuth();
   const router = useRouter();
-  const name = user?.firstname || user?.email?.split('@')?.[0] || 'ผู้ใช้';
 
   const [text, setText] = useState('');
   const [posting, setPosting] = useState(false);
   const [feed, setFeed] = useState<Post[]>([]);
   const [loadingFeed, setLoadingFeed] = useState(true);
 
-  // ===== โหลดฟีดย่อบนหน้าแรก =====
   const loadFeed = async () => {
     try {
       setLoadingFeed(true);
@@ -98,7 +107,7 @@ export default function Home() {
         .sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt));
       setFeed(sorted);
     } catch {
-      // เงียบไว้
+      // quiet
     } finally {
       setLoadingFeed(false);
     }
@@ -108,7 +117,6 @@ export default function Home() {
     loadFeed();
   }, []);
 
-  // ===== โพสต์สถานะ =====
   const postNow = async () => {
     const content = text.trim();
     if (!content) return;
@@ -125,31 +133,116 @@ export default function Home() {
     }
   };
 
-  // ===== render ฟีดการ์ดย่อ =====
   const renderFeedItem = ({ item }: { item: Post }) => (
-    <Card
-      style={{
-        marginBottom: spacing(1),
-        backgroundColor: '#101828',
-        borderRadius: 16,
-        padding: spacing(2),
-      }}
-    >
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing(1) }}>
-        <Ionicons name="person-circle-outline" size={36} color="#fff" />
+    <Card style={{ marginBottom: spacing(1.5) }}>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing(1.5) }}>
+        <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: palette.card2, alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name="person" size={20} color={palette.sub} />
+        </View>
+
         <View style={{ flex: 1 }}>
-          <Text style={{ color: 'white', fontWeight: '700', fontSize: 15 }}>
-            {item.createdBy?.firstname
-              ? `${item.createdBy.firstname} ${item.createdBy.lastname ?? ''}`
-              : item.createdBy?.email?.split('@')[0] ?? 'ไม่ทราบชื่อ'}
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Text style={{ color: palette.text, fontWeight: '700', fontSize: 16 }}>
+              {item.createdBy?.firstname
+                ? `${item.createdBy.firstname} ${item.createdBy.lastname ?? ''}`
+                : item.createdBy?.email?.split('@')[0] ?? 'ไม่ทราบชื่อ'}
+            </Text>
+            <Text style={{ color: palette.sub, fontSize: 12 }}>{timeAgo(item.createdAt)}</Text>
+          </View>
+
+          <Text style={{ color: palette.sub, marginTop: spacing(0.5), fontSize: 15, lineHeight: 22 }}>
+            {item.content}
           </Text>
-          <Text style={{ color: palette.sub, fontSize: 12 }}>{timeAgo(item.createdAt)}</Text>
         </View>
       </View>
-      <Text style={{ color: 'white', marginTop: spacing(1.2), fontSize: 15 }}>
-        {item.content}
-      </Text>
     </Card>
+  );
+
+  const renderHeader = () => (
+    <View style={{ gap: spacing(2.5), marginBottom: spacing(1.5) }}>
+      {/* App Header */}
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacing(1) }}>
+        <View>
+          <Text style={{ color: palette.sub, fontSize: 14 }}>{new Date().toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long' })}</Text>
+          <Text style={{ color: palette.text, fontSize: 28, fontWeight: '800' }}>หน้าแรก</Text>
+        </View>
+        <Pressable
+          onPress={signOut}
+          style={{
+            padding: spacing(1),
+            backgroundColor: palette.card,
+            borderRadius: radius.full,
+          }}>
+          <Ionicons name="log-out-outline" size={24} color={palette.danger} />
+        </Pressable>
+      </View>
+
+      {/* Quick Actions */}
+      <View style={{ flexDirection: 'row', gap: spacing(1.5), width: '100%' }}>
+        <ActionTile
+          icon="people"
+          label="สมาชิก"
+          color={palette.primary}
+          onPress={() => router.push('/members')}
+        />
+        <ActionTile
+          icon="person-circle"
+          label="โปรไฟล์"
+          color={palette.success}
+          onPress={() => router.push('/profile')}
+        />
+      </View>
+
+      {/* Composer */}
+      <View>
+        <Text style={{ color: palette.text, fontWeight: '700', marginBottom: spacing(1), fontSize: 18 }}>โพสต์ความคิดเห็น</Text>
+        <View style={{ gap: spacing(1.5) }}>
+          <Input
+            placeholder="คุณกำลังคิดอะไรอยู่…"
+            value={text}
+            onChangeText={setText}
+            multiline
+            style={{
+              minHeight: 80,
+              backgroundColor: palette.card,
+              borderRadius: radius.xl,
+              paddingHorizontal: spacing(3), // Add more padding to prevent text hitting the curve
+              paddingTop: spacing(2),
+            }}
+          />
+          <View style={{ alignItems: 'flex-end' }}>
+            <Button
+              title="โพสต์"
+              onPress={postNow}
+              loading={posting}
+              variant="primary"
+              style={{ paddingHorizontal: spacing(4), minWidth: 100 }}
+              icon={<Ionicons name="send" size={16} color="white" />}
+            />
+          </View>
+        </View>
+      </View>
+
+      <View style={{ height: 1, backgroundColor: palette.border, marginVertical: spacing(0.5) }} />
+
+      {/* Feed Title */}
+      <View
+        style={{
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+        }}
+      >
+        <Text style={{ color: palette.text, fontSize: 18, fontWeight: '800' }}>ฟีดล่าสุด</Text>
+        <Pressable
+          onPress={() => router.push('/feed')}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
+        >
+          <Text style={{ color: palette.primary, fontWeight: '600' }}>ดูทั้งหมด</Text>
+          <Ionicons name="chevron-forward" size={16} color={palette.primary} />
+        </Pressable>
+      </View>
+    </View>
   );
 
   return (
@@ -159,102 +252,21 @@ export default function Home() {
         style={{ flex: 1 }}
       >
         <Screen>
-          <Header title="หน้าแรก" />
-
-          <View style={{ gap: spacing(2), maxWidth: 820, width: '100%', alignSelf: 'center' }}>
-            {/* โปรไฟล์ย่อ + ออกจากระบบ (เพิ่ม margin ให้โล่ง) */}
-            <Card>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing(1.5) }}>
-                <Avatar size={56} uri={user?.image} />
-                <View style={{ flex: 1 }}>
-                  <Text style={{ color: 'white', fontSize: 18, fontWeight: '800' }}>
-                    สวัสดี, {name}
-                  </Text>
-                  <Text style={{ color: palette.sub }}>
-                    {user?.education?.major
-                      ? `สาขา ${user.education.major}`
-                      : 'พร้อมเริ่มต้นวันนี้ไหม?'}
-                  </Text>
-                </View>
-                <Button
-                  title="ออกจากระบบ"
-                  danger
-                  onPress={signOut}
-                  style={{ marginLeft: spacing(2), marginRight: spacing(1) }}
-                  icon={<Ionicons name="log-out-outline" size={18} color="white" />}
-                />
-              </View>
-
-              {/* composer + ปุ่มโพสต์ (ใช้ไอคอน) */}
-              <View
-                style={{
-                  marginTop: spacing(1.75),
-                  backgroundColor: '#0e1426',
-                  borderRadius: radius.md,
-                  borderWidth: 1,
-                  borderColor: palette.border,
-                  padding: spacing(1.25),
-                }}
-              >
-                <Input
-                  placeholder="คุณกำลังคิดอะไรอยู่…"
-                  value={text}
-                  onChangeText={setText}
-                  multiline
-                />
-                <Button
-                  title="โพสต์"
-                  onPress={postNow}
-                  loading={posting}
-                  style={{ marginTop: spacing(1.25) }}
-                  icon={<Ionicons name="megaphone-outline" size={18} color="white" />}
-                />
-              </View>
-            </Card>
-
-            {/* ปุ่มชั้นปี / โปรไฟล์ (ไอคอน Ionicons) */}
-            <View style={{ flexDirection: 'row', gap: spacing(1.25), width: '100%' }}>
-              <ActionTile
-                icon="people-outline"
-                label="ชั้นปี 2565"
-                onPress={() => router.push('/members')}
-              />
-              <ActionTile
-                icon="person-circle-outline"
-                label="โปรไฟล์ของฉัน"
-                onPress={() => router.push('/profile')}
-              />
-            </View>
-
-            {/* ฟีดย่อด้านล่าง + ปุ่มดูทั้งหมดแบบไอคอน */}
-            <View
-              style={{
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-              }}
-            >
-              <Text style={{ color: 'white', fontSize: 18, fontWeight: '800' }}>ฟีดล่าสุด</Text>
-              <Pressable
-                onPress={() => router.push('/feed')}
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}
-              >
-                <Text style={{ color: '#93c5fd' }}>ดูทั้งหมด</Text>
-                <Ionicons name="chevron-forward" size={18} color="#93c5fd" />
-              </Pressable>
-            </View>
-
+          <View style={{ flex: 1, maxWidth: 820, width: '100%', alignSelf: 'center' }}>
             {loadingFeed ? (
-              <View style={{ alignItems: 'center', paddingVertical: spacing(2) }}>
-                <ActivityIndicator color="#fff" />
-                <Text style={{ color: palette.sub, marginTop: 6 }}>กำลังโหลดฟีด...</Text>
-              </View>
+              <>
+                {renderHeader()}
+                <View style={{ alignItems: 'center', paddingVertical: spacing(4) }}>
+                  <ActivityIndicator color={palette.primary} size="large" />
+                </View>
+              </>
             ) : (
               <FlatList
                 data={feed}
                 keyExtractor={(i) => i._id}
                 renderItem={renderFeedItem}
-                contentContainerStyle={{ paddingBottom: spacing(3) }}
+                ListHeaderComponent={renderHeader}
+                contentContainerStyle={{ paddingBottom: spacing(4) }}
                 showsVerticalScrollIndicator={false}
               />
             )}

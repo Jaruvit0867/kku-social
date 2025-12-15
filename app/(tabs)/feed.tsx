@@ -7,6 +7,8 @@ import {
   Alert,
   ActivityIndicator,
   TouchableOpacity,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import {
@@ -24,9 +26,7 @@ import { Screen, Header } from '../../src/ui/Screen';
 import Card from '../../src/ui/Card';
 import Button from '../../src/ui/Button';
 import Input from '../../src/ui/Input';
-import Row from '../../src/ui/Row';
-import Avatar from '../../src/ui/Avatar';
-import { palette, spacing } from '../../src/ui/theme';
+import { palette, spacing, radius } from '../../src/ui/theme';
 
 const timeAgo = (iso: string) => {
   const d = new Date(iso);
@@ -51,7 +51,6 @@ export default function FeedScreen() {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const listRef = useRef<FlatList<Post>>(null);
 
-  // โหลดโพสต์
   const load = async () => {
     try {
       setLoading(true);
@@ -71,7 +70,6 @@ export default function FeedScreen() {
     load();
   }, []);
 
-  // สร้างโพสต์ใหม่
   const onCreate = async () => {
     const content = newStatus.trim();
     if (!content) return;
@@ -88,7 +86,6 @@ export default function FeedScreen() {
     }
   };
 
-  // ไลค์ / ยกเลิกไลค์
   const toggleLike = async (p: Post) => {
     try {
       const likedByMe = p.like?.some(
@@ -102,7 +99,6 @@ export default function FeedScreen() {
     }
   };
 
-  // ส่งคอมเมนต์
   const onSubmitComment = async (postId: string) => {
     const text = (commentDraft[postId] || '').trim();
     if (!text) return;
@@ -115,7 +111,6 @@ export default function FeedScreen() {
     }
   };
 
-  // ลบคอมเมนต์
   const onDeleteComment = (commentId: string, statusId: string) => {
     Alert.alert('ยืนยัน', 'ลบคอมเมนต์นี้หรือไม่?', [
       { text: 'ยกเลิก', style: 'cancel' },
@@ -134,7 +129,6 @@ export default function FeedScreen() {
     ]);
   };
 
-  // ลบโพสต์
   const onDeletePost = (postId: string) => {
     Alert.alert('ยืนยัน', 'ลบโพสต์นี้หรือไม่?', [
       { text: 'ยกเลิก', style: 'cancel' },
@@ -153,131 +147,110 @@ export default function FeedScreen() {
     ]);
   };
 
-  // Render item
   const renderItem = ({ item }: { item: Post }) => {
-    const isMyPost = item.createdBy?.email === user?.email;
+    const isMyPost = item.createdBy?.email === user?.email; // Simple check, might need ID check if available
     const isOpen = !!expanded[item._id];
+    const likedByMe = item.like?.some((x: any) => x?.userId === user?._id || x?._id === user?._id);
 
     return (
-      <Card
-        style={{
-          marginBottom: spacing(1.5),
-          backgroundColor: '#101828',
-          borderRadius: 16,
-          padding: spacing(2),
-        }}
-      >
-        <Row style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-          <Row style={{ gap: spacing(1), alignItems: 'center' }}>
-            <Ionicons name="person-circle-outline" size={36} color="#fff" />
+      <Card style={{ marginBottom: spacing(2) }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+          <View style={{ flexDirection: 'row', gap: spacing(1.5), alignItems: 'center' }}>
+            <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: palette.card2, alignItems: 'center', justifyContent: 'center' }}>
+              <Ionicons name="person" size={20} color={palette.sub} />
+            </View>
             <View>
-              <Text style={{ color: 'white', fontWeight: '700', fontSize: 15 }}>
-                {item.createdBy?.email.split('@')[0]}
+              <Text style={{ color: palette.text, fontWeight: '700', fontSize: 16 }}>
+                {item.createdBy?.firstname || item.createdBy?.email.split('@')[0]}
               </Text>
               <Text style={{ color: palette.sub, fontSize: 12 }}>
                 {timeAgo(item.createdAt)}
               </Text>
             </View>
-          </Row>
+          </View>
           {isMyPost && (
-            <TouchableOpacity onPress={() => onDeletePost(item._id)}>
-              <Ionicons name="trash-outline" size={20} color="#ff6b6b" />
+            <TouchableOpacity onPress={() => onDeletePost(item._id)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+              <Ionicons name="trash-outline" size={20} color={palette.danger} />
             </TouchableOpacity>
           )}
-        </Row>
+        </View>
 
-        <Text style={{ color: 'white', marginTop: spacing(1.2), fontSize: 15 }}>
+        <Text style={{ color: palette.text, marginTop: spacing(1.5), fontSize: 16, lineHeight: 24 }}>
           {item.content}
         </Text>
 
-        <Row
-          style={{
-            gap: spacing(2),
-            marginTop: spacing(1.25),
-            justifyContent: 'space-between',
-          }}
-        >
-          <TouchableOpacity
-            onPress={() => toggleLike(item)}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}
-          >
-            <Ionicons
-              name={
-                item.like?.some(
-                  (x: any) => x?.userId === user?._id || x?._id === user?._id
-                )
-                  ? 'heart'
-                  : 'heart-outline'
-              }
-              size={20}
-              color={
-                item.like?.some(
-                  (x: any) => x?.userId === user?._id || x?._id === user?._id
-                )
-                  ? '#ff5f91'
-                  : '#ccc'
-              }
-            />
-            <Text style={{ color: 'white', fontSize: 14 }}>
-              {item.like?.length ?? 0}
-            </Text>
-          </TouchableOpacity>
+        <View style={{ height: 1, backgroundColor: palette.card2, marginVertical: spacing(1.5) }} />
 
-          <TouchableOpacity
-            onPress={() =>
-              setExpanded((e) => ({ ...e, [item._id]: !e[item._id] }))
-            }
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}
-          >
-            <Ionicons name="chatbubble-ellipses-outline" size={20} color="#ccc" />
-            <Text style={{ color: 'white', fontSize: 14 }}>
-              {item.comment?.length ?? 0}
-            </Text>
-          </TouchableOpacity>
-        </Row>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+          <View style={{ flexDirection: 'row', gap: spacing(2) }}>
+            <TouchableOpacity
+              onPress={() => toggleLike(item)}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}
+            >
+              <Ionicons
+                name={likedByMe ? 'heart' : 'heart-outline'}
+                size={22}
+                color={likedByMe ? '#ef4444' : palette.sub}
+              />
+              <Text style={{ color: likedByMe ? '#ef4444' : palette.sub, fontSize: 14, fontWeight: '600' }}>
+                {item.like?.length ?? 0} ถูกใจ
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => setExpanded((e) => ({ ...e, [item._id]: !e[item._id] }))}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}
+            >
+              <Ionicons name="chatbubble-outline" size={20} color={palette.sub} />
+              <Text style={{ color: palette.sub, fontSize: 14, fontWeight: '600' }}>
+                {item.comment?.length ?? 0} ความคิดเห็น
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
 
         {isOpen && (
-          <View style={{ marginTop: spacing(1.5) }}>
-            <Input
-              placeholder="แสดงความคิดเห็น..."
-              value={commentDraft[item._id] || ''}
-              onChangeText={(t) =>
-                setCommentDraft((d) => ({ ...d, [item._id]: t }))
-              }
-            />
-            <View style={{ height: spacing(1) }} />
-            <Button
-              title="ส่ง"
-              icon={<Ionicons name="send-outline" size={18} color="white" />}
-              onPress={() => onSubmitComment(item._id)}
-            />
+          <View style={{ marginTop: spacing(2) }}>
+            <View style={{ flexDirection: 'row', gap: spacing(1.5) }}>
+              <Input
+                placeholder="แสดงความคิดเห็น..."
+                value={commentDraft[item._id] || ''}
+                onChangeText={(t) => setCommentDraft((d) => ({ ...d, [item._id]: t }))}
+                style={{ flex: 1, paddingVertical: spacing(1) }}
+              />
+              <TouchableOpacity
+                onPress={() => onSubmitComment(item._id)}
+                style={{ backgroundColor: palette.primary, width: 44, height: 44, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' }}
+              >
+                <Ionicons name="send" size={18} color="white" />
+              </TouchableOpacity>
+            </View>
 
             {(item.comment || []).map((c) => (
               <View
                 key={c._id}
                 style={{
-                  marginTop: spacing(1),
-                  backgroundColor: '#19223C',
-                  borderRadius: 10,
-                  padding: spacing(1.25),
+                  marginTop: spacing(1.5),
+                  backgroundColor: palette.card2,
+                  borderRadius: radius.md,
+                  padding: spacing(1.5),
                 }}
               >
-                <Row style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-                  <Text style={{ color: 'white', fontWeight: '600' }}>
-                    {c.createdBy?.email.split('@')[0]}{' '}
-                    <Text style={{ color: palette.sub }}>
-                      {timeAgo(c.createdAt)}
-                    </Text>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 }}>
+                  <Text style={{ color: palette.text, fontWeight: '600', fontSize: 13 }}>
+                    {c.createdBy?.firstname || c.createdBy?.email.split('@')[0]}
                   </Text>
-                  {c.createdBy?.email === user?.email && (
-                    <TouchableOpacity
-                      onPress={() => onDeleteComment(c._id, item._id)}
-                    >
-                      <Ionicons name="trash-outline" size={18} color="#ff6961" />
-                    </TouchableOpacity>
-                  )}
-                </Row>
-                <Text style={{ color: 'white', marginTop: 4 }}>{c.content}</Text>
+                  <Text style={{ color: palette.sub, fontSize: 11 }}>{timeAgo(c.createdAt)}</Text>
+                </View>
+                <Text style={{ color: palette.text, fontSize: 14 }}>{c.content}</Text>
+                {c.createdBy?.email === user?.email && (
+                  <TouchableOpacity
+                    onPress={() => onDeleteComment(c._id, item._id)}
+                    style={{ alignSelf: 'flex-end', marginTop: 4 }}
+                  >
+                    <Text style={{ color: palette.danger, fontSize: 11 }}>ลบ</Text>
+                  </TouchableOpacity>
+                )}
               </View>
             ))}
           </View>
@@ -289,43 +262,44 @@ export default function FeedScreen() {
   return (
     <Screen>
       <Header title="ฟีดสถานะ" back />
-      <Card
-        style={{
-          marginBottom: spacing(1.5),
-          backgroundColor: '#0F162E',
-          borderRadius: 16,
-          padding: spacing(2),
-        }}
-      >
-        <Input
-          value={newStatus}
-          onChangeText={setNewStatus}
-          placeholder="คุณกำลังคิดอะไรอยู่..."
-          multiline
-        />
-        <View style={{ height: spacing(1) }} />
-        <Button
-          title="โพสต์"
-          icon={<Ionicons name="megaphone-outline" size={18} color="white" />}
-          onPress={onCreate}
-          loading={posting}
-        />
-      </Card>
 
-      {loading ? (
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <ActivityIndicator color="#fff" />
-          <Text style={{ color: palette.sub, marginTop: 8 }}>กำลังโหลด...</Text>
-        </View>
-      ) : (
-        <FlatList
-          ref={listRef}
-          data={statuses}
-          keyExtractor={(i) => i._id}
-          renderItem={renderItem}
-          contentContainerStyle={{ paddingBottom: 40 }}
-        />
-      )}
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+        {loading ? (
+          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+            <ActivityIndicator color={palette.primary} size="large" />
+          </View>
+        ) : (
+          <FlatList
+            ref={listRef}
+            data={statuses}
+            keyExtractor={(i) => i._id}
+            renderItem={renderItem}
+            contentContainerStyle={{ paddingBottom: spacing(4) }}
+            ListHeaderComponent={
+              <View style={{ marginBottom: spacing(2) }}>
+                <Card>
+                  <Input
+                    value={newStatus}
+                    onChangeText={setNewStatus}
+                    placeholder="คุณกำลังคิดอะไรอยู่..."
+                    multiline
+                    style={{ minHeight: 80 }}
+                  />
+                  <View style={{ flexDirection: 'row', justifyContent: 'flex-end', marginTop: spacing(1.5) }}>
+                    <Button
+                      title="โพสต์"
+                      icon={<Ionicons name="megaphone-outline" size={18} color="white" />}
+                      onPress={onCreate}
+                      loading={posting}
+                      style={{ paddingHorizontal: spacing(3), minWidth: 100 }}
+                    />
+                  </View>
+                </Card>
+              </View>
+            }
+          />
+        )}
+      </KeyboardAvoidingView>
     </Screen>
   );
 }

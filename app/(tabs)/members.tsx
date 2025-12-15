@@ -5,6 +5,7 @@ import axios from 'axios';
 import { Screen, Header } from '../../src/ui/Screen';
 import Card from '../../src/ui/Card';
 import { palette, spacing } from '../../src/ui/theme';
+import { Ionicons } from '@expo/vector-icons';
 
 export default function MembersScreen() {
   const year = '2565';
@@ -36,33 +37,49 @@ export default function MembersScreen() {
 
   return (
     <Screen>
-      <Header title={`รายชื่อสมาชิกปี ${year}`} back />
+      <Header title={`สมาชิกปี ${year}`} back />
       {loading ? (
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <ActivityIndicator color="white" />
-          <Text style={{ color: palette.sub, marginTop: 8 }}>กำลังโหลด...</Text>
+          <ActivityIndicator color={palette.primary} size="large" />
+          <Text style={{ color: palette.sub, marginTop: 12 }}>กำลังโหลดรายชื่อ...</Text>
         </View>
       ) : (
         <FlatList
           data={members}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#fff" />}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={palette.primary} />}
           keyExtractor={(i) => i._id}
           renderItem={({ item }) => (
-            <Card style={{ marginBottom: spacing(1) }}>
-              <Text style={{ color: palette.text, fontWeight: '700', fontSize: 16 }}>
-                {item.firstname} {item.lastname}
-              </Text>
-              <Text style={{ color: palette.sub }}>{item.email}</Text>
-              <Text style={{ color: palette.sub }}>รหัส: {item.education?.studentId ?? '-'}</Text>
-              <Text style={{ color: palette.sub }}>สาขา: {item.education?.major ?? '-'}</Text>
+            <Card style={{ marginBottom: spacing(1.5), flexDirection: 'row', alignItems: 'center', gap: spacing(1.5) }}>
+              <View style={{
+                width: 48,
+                height: 48,
+                borderRadius: 24,
+                backgroundColor: palette.card2,
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}>
+                <Ionicons name="person" size={24} color={palette.sub} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: palette.text, fontWeight: '700', fontSize: 16 }}>
+                  {item.firstname} {item.lastname}
+                </Text>
+                <Text style={{ color: palette.sub, fontSize: 13 }}>{item.education?.studentId ?? '-'}</Text>
+                {item.education?.major ? (
+                  <Text style={{ color: palette.primary, fontSize: 13 }}>{item.education.major}</Text>
+                ) : null}
+              </View>
             </Card>
           )}
           ListEmptyComponent={
-            <Text style={{ color: palette.sub, textAlign: 'center', marginTop: spacing(2) }}>
-              ไม่พบข้อมูลปี {year}
-            </Text>
+            <View style={{ alignItems: 'center', marginTop: spacing(4), opacity: 0.5 }}>
+              <Ionicons name="people-outline" size={64} color={palette.sub} />
+              <Text style={{ color: palette.sub, textAlign: 'center', marginTop: spacing(2), fontSize: 16 }}>
+                ไม่พบข้อมูลสมาชิกปี {year}
+              </Text>
+            </View>
           }
-          contentContainerStyle={{ paddingBottom: 30 }}
+          contentContainerStyle={{ paddingBottom: spacing(4) }}
         />
       )}
     </Screen>

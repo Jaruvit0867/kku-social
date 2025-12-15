@@ -2,7 +2,13 @@
 import { api } from './client';
 
 // ===== Types (ตามสกีมของ API จริง) =====
-export type MiniUser = { _id: string; email?: string };
+export type MiniUser = {
+  _id: string;
+  email?: string;
+  firstname?: string;
+  lastname?: string;
+  image?: string;
+};
 export type Comment = {
   _id: string;
   content: string;

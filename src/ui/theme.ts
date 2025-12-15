@@ -1,24 +1,28 @@
 export const palette = {
-  bg: '#0b1020',
-  card: '#111827',
-  card2: '#0e1426',
-  text: '#E5E7EB',
-  sub: '#9CA3AF',
-  primary: '#2563EB',
-  primary600: '#1D4ED8',
-  danger: '#EF4444',
-  border: '#1F2937',
+  bg: '#030712', // Rich dark background
+  card: '#1e293b', // Slate 800
+  card2: '#334155', // Slate 700
+  text: '#f8fafc', // Slate 50
+  sub: '#94a3b8', // Slate 400
+  primary: '#6366f1', // Indigo 500
+  primary600: '#4f46e5', // Indigo 600
+  danger: '#ef4444', // Red 500
+  border: '#1e293b', // Slate 800 (blends with card)
+  success: '#22c55e',
+  warning: '#f59e0b',
+  info: '#3b82f6',
 };
 
 export const radius = {
-  sm: 10,
-  md: 12,
-  lg: 16,
-  xl: 20,
+  sm: 12,
+  md: 16,
+  lg: 24,
+  xl: 32,
+  full: 9999,
 };
 
 export const shadow = {
-  card: { shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 10, shadowOffset: { width: 0, height: 6 }, elevation: 8 },
+  card: { shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 20, shadowOffset: { width: 0, height: 10 }, elevation: 4 },
 };
 
 export const spacing = (n = 1) => 8 * n;
