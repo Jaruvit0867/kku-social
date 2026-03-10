@@ -70,5 +70,3 @@ npm install @expo/vector-icons
 npx expo start -c
 
 เปิดบน Expo Go (มือถือ) หรือรันใน Emulator (Android / iOS) ได้ทันที
-
-# TEST

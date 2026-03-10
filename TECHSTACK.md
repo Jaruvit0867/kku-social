@@ -1,16 +1,16 @@
-# 🛠️ KKU Social - Tech Stack & Architecture
+# KKU Social - Tech Stack & Architecture
 
 **ผู้พัฒนา:** นายจารุวิทย์ แสงแก้วสิริกุล (รหัสนักศึกษา: 653450086-7)
 
 ---
 
-## 📋 ภาพรวมโปรเจกต์
+## ภาพรวมโปรเจกต์
 
 **KKU Social** เป็นแอปพลิเคชันโซเชียลมีเดียสำหรับนักศึกษามหาวิทยาลัยขอนแก่น พัฒนาด้วย **Expo + React Native (TypeScript)** เชื่อมต่อกับ **CIS KKU Classroom API** สำหรับการยืนยันตัวตนและจัดการข้อมูล
 
 ---
 
-## 🚀 Technology Stack
+## Technology Stack
 
 ### **Frontend Framework**
 
@@ -54,7 +54,7 @@
 
 ---
 
-## 📁 โครงสร้างโปรเจกต์
+## โครงสร้างโปรเจกต์
 
 ```
 kku-social/
@@ -106,7 +106,7 @@ kku-social/
 
 ---
 
-## 🎨 Design System
+## Design System
 
 ### **Color Palette** (`src/ui/theme.ts`)
 
@@ -140,7 +140,7 @@ spacing(n) => 8 * n  // Base unit: 8px
 
 ---
 
-## 🔐 Authentication Flow
+## Authentication Flow
 
 ```mermaid
 sequenceDiagram
@@ -213,21 +213,21 @@ sequenceDiagram
 
 ---
 
-## ⚙️ Features
+## Features
 
 | Feature | สถานะ | หน้าจอ |
 |---------|-------|--------|
-| 🔐 **Login/Logout** | ✅ | `(auth)/login.tsx` |
-| 📝 **Post Status** | ✅ | `(tabs)/feed.tsx` |
-| ❤️ **Like/Unlike** | ✅ | `(tabs)/feed.tsx` |
-| 💬 **Comments** | ✅ | `(tabs)/feed.tsx` |
-| 🗑️ **Delete Post/Comment** | ✅ | `(tabs)/feed.tsx` |
-| 👥 **View Members** | ✅ | `(tabs)/members.tsx` |
-| 👤 **User Profile** | ✅ | `(tabs)/profile.tsx` |
+| **Login/Logout** | ✅ | `(auth)/login.tsx` |
+| **Post Status** | ✅ | `(tabs)/feed.tsx` |
+| **Like/Unlike** | ✅ | `(tabs)/feed.tsx` |
+| **Comments** | ✅ | `(tabs)/feed.tsx` |
+| **Delete Post/Comment** | ✅ | `(tabs)/feed.tsx` |
+| **View Members** | ✅ | `(tabs)/members.tsx` |
+| **User Profile** | ✅ | `(tabs)/profile.tsx` |
 
 ---
 
-## 🛡️ Security Features
+## Security Features
 
 1. **Secure Token Storage**: ใช้ `expo-secure-store` เก็บ JWT อย่างปลอดภัย
 2. **API Key Protection**: ส่ง `x-api-key` header ทุก request
@@ -253,7 +253,7 @@ npx expo start -c
 
 ---
 
-## 🔧 Configuration Files
+## Configuration Files
 
 ### **app.json** (Expo Config)
 - App scheme: `kkusocial`
@@ -267,7 +267,7 @@ npx expo start -c
 
 ---
 
-## 📱 Platform Support
+## Platform Support
 
 | Platform | Support | Notes |
 |----------|---------|-------|
@@ -277,7 +277,7 @@ npx expo start -c
 
 ---
 
-## 🚀 Quick Start
+## Quick Start
 
 ```bash
 # 1. Clone repository
